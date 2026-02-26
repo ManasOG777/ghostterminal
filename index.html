@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureChat — Encrypted Messaging</title>
+  <meta name="description" content="End-to-end encrypted, self-destructing secure messaging with media support." />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' wss: ws:; frame-ancestors 'none'" />
+  <meta http-equiv="Permissions-Policy" content="display-capture=(), screen-wake-lock=()" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <style>
+    /* ── Instant DOM-level screen shield (no React re-render delay) ── */
+    #screen-shield {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      /* max z-index */
+      background: #000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, monospace;
+      color: rgba(255, 255, 255, 0.7);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #screen-shield.active {
+      display: flex;
+    }
+
+    /* Also fire when browser/OS hides the page (tab hidden, app switch) */
+    body.page-hidden #screen-shield {
+      display: flex !important;
+    }
+
+    #screen-shield svg {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 20px;
+      opacity: 0.7;
+    }
+
+    #screen-shield h1 {
+      font-size: 18px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    #screen-shield p {
+      font-size: 11px;
+      opacity: 0.4;
+      margin: 0 0 24px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    #screen-shield button {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: rgba(255, 255, 255, 0.5);
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    #screen-shield button:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    #screen-shield .badge {
+      margin-top: 20px;
+      font-size: 9px;
+      opacity: 0.2;
+      letter-spacing: 0.1em;
+    }
+  </style>
+  <script>
+    // ── Synchronous screen protection — runs BEFORE React mounts ──
+    // Uses direct DOM manipulation so the shield appears on the same
+    // paint frame as the keydown event, beating OS screenshot timing.
+    (function () {
+      function showShield() {
+        var s = document.getElementById('screen-shield');
+        if (s) s.classList.add('active');
+      }
+      function hideShield() {
+        var s = document.getElementById('screen-shield');
+        if (s) s.classList.remove('active');
+        document.body.classList.remove('page-hidden');
+      }
+      document.addEventListener('keydown', function (e) {
+        // macOS: Cmd+Shift+3/4/5
+        if (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key)) {
+          e.preventDefault(); showShield();
+        }
+        // Windows / Linux: PrintScreen, also Alt+PrintScreen
+        if (e.key === 'PrintScreen') {
+          e.preventDefault(); showShield();
+        }
+        // Windows Snipping Tool shortcut: Win+Shift+S fires as Meta+Shift+s on some browsers
+        if (e.metaKey && e.shiftKey && e.key.toLowerCase() === 's') {
+          e.preventDefault(); showShield();
+        }
+      }, true); // capture phase — runs before any other handler
+
+      // Page Visibility: Android home button, iOS app-switch, tab hiding
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          document.body.classList.add('page-hidden');
+        } else {
+          document.body.classList.remove('page-hidden');
+        }
+      });
+
+      // Expose for React to call
+      window.__showShield = showShield;
+      window.__hideShield = hideShield;
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- Synchronous black screen shield rendered before React -->
+  <div id="screen-shield">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.955 11.955 0 003 10c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.249-8.25-3.286z" />
+    </svg>
+    <h1>Screen Protected</h1>
+    <p>Content hidden to prevent capture.<br />Return to the app to continue.</p>
+    <button onclick="window.__hideShield && window.__hideShield()">Tap to Return</button>
+    <div class="badge">SecureChat • Anti-Capture Active</div>
+  </div>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

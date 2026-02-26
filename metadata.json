@@ -1,0 +1,5 @@
+{
+  "name": "GhostTerminal",
+  "description": "Secure, anonymous, self-destructing terminal messaging platform with anti-screenshot protection.",
+  "requestFramePermissions": []
+}

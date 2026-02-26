@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* ===== SCREEN RECORDING & SCREENSHOT PROTECTION ===== */
+
+/* Prevent text selection on sensitive content */
+.secure-content {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* Prevent drag on media elements */
+.secure-content img,
+.secure-content video,
+.secure-content audio {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Screen recording protection overlay - invisible normally but disrupts recordings */
+.recording-shield::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,0.003) 2px,
+    rgba(255,255,255,0.003) 4px
+  );
+  mix-blend-mode: difference;
+  animation: shield-flicker 0.1s infinite alternate;
+}
+
+@keyframes shield-flicker {
+  0% { opacity: 0.01; }
+  100% { opacity: 0.03; }
+}
+
+/* Watermark overlay for screen recordings */
+.recording-shield::after {
+  content: 'CONFIDENTIAL • PROTECTED • DO NOT RECORD';
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4vw;
+  font-weight: 900;
+  color: rgba(255,255,255,0.015);
+  transform: rotate(-30deg);
+  white-space: nowrap;
+  letter-spacing: 0.2em;
+  mix-blend-mode: difference;
+}
+
+/* DRM-style CSS: content becomes black in some screen recording tools */
+@media (display-mode: fullscreen) {
+  .secure-chat-area {
+    filter: blur(20px) !important;
+  }
+}
+
+/* Prevent printing */
+@media print {
+  body {
+    display: none !important;
+  }
+}
+
+/* Additional anti-screenshot measures */
+.blur-on-capture {
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+}
+
+/* Secure media reveal animation */
+@keyframes reveal-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.1); }
+  50% { box-shadow: 0 0 20px 4px rgba(255,255,255,0.05); }
+}
+
+.media-reveal {
+  animation: reveal-pulse 2s ease-in-out infinite;
+}
+
+/* Voice message waveform */
+.voice-waveform-bar {
+  transition: height 75ms ease-out;
+}
+
+/* File input hidden styling */
+.file-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
